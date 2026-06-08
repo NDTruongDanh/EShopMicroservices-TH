@@ -1,0 +1,129 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Catalog.API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet: build solution",
+      "program": "${workspaceFolder}/src/Services/Catalog/Catalog.API/bin/Debug/net8.0/Catalog.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Catalog/Catalog.API",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(http://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:6000"
+      }
+    },
+    {
+      "name": "Basket.API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet: build solution",
+      "program": "${workspaceFolder}/src/Services/Basket/Basket.API/bin/Debug/net8.0/Basket.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Basket/Basket.API",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(http://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:6001",
+        "GrpcSettings__DiscountUrl": "http://localhost:6002"
+      }
+    },
+    {
+      "name": "Discount.Grpc",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet: build solution",
+      "program": "${workspaceFolder}/src/Services/Discount/Discount.Grpc/bin/Debug/net8.0/Discount.Grpc.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Discount/Discount.Grpc",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:6002"
+      }
+    },
+    {
+      "name": "Ordering.API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet: build solution",
+      "program": "${workspaceFolder}/src/Services/Ordering/Ordering.API/bin/Debug/net8.0/Ordering.API.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/Services/Ordering/Ordering.API",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(http://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:6003"
+      }
+    },
+    {
+      "name": "YarpApiGateway",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet: build solution",
+      "program": "${workspaceFolder}/src/ApiGateways/YarpApiGateway/bin/Debug/net8.0/YarpApiGateway.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/ApiGateways/YarpApiGateway",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(http://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:6004",
+        "ReverseProxy__Clusters__catalog-cluster__Destinations__destination1__Address": "http://localhost:6000/",
+        "ReverseProxy__Clusters__basket-cluster__Destinations__destination1__Address": "http://localhost:6001/",
+        "ReverseProxy__Clusters__ordering-cluster__Destinations__destination1__Address": "http://localhost:6003/"
+      }
+    },
+    {
+      "name": "Shopping.Web",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet: build solution",
+      "program": "${workspaceFolder}/src/WebApps/Shopping.Web/bin/Debug/net8.0/Shopping.Web.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/WebApps/Shopping.Web",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(http://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:6005",
+        "ApiSettings__GatewayAddress": "http://localhost:6004"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug APIs + Gateway + Web",
+      "preLaunchTask": "dotnet: prepare local debug",
+      "configurations": [
+        "Catalog.API",
+        "Discount.Grpc",
+        "Basket.API",
+        "Ordering.API",
+        "YarpApiGateway",
+        "Shopping.Web"
+      ],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dotnet: restore solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "restore",
+        "${workspaceFolder}/src/eshop-microservices.vscode.sln",
+        "-m:1"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "dotnet: build solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/eshop-microservices.vscode.sln",
+        "--configuration",
+        "Debug",
+        "-m:1",
+        "--no-restore"
+      ],
+      "dependsOn": "dotnet: restore solution",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "dotnet: prepare local debug",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "docker compose: up dependencies",
+        "dotnet: build solution"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "docker compose: up dependencies",
+      "type": "shell",
+      "command": "docker compose up -d catalogdb basketdb distributedcache orderdb messagebroker",
+      "options": {
+        "cwd": "${workspaceFolder}/src"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker compose: up all",
+      "type": "shell",
+      "command": "docker compose up -d --build",
+      "options": {
+        "cwd": "${workspaceFolder}/src"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker compose: down",
+      "type": "shell",
+      "command": "docker compose down",
+      "options": {
+        "cwd": "${workspaceFolder}/src"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
