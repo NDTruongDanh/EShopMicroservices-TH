@@ -45,6 +45,34 @@ public class Order : Aggregate<OrderId>
         AddDomainEvent(new OrderUpdatedEvent(this));
     }
 
+    public void Cancel(string reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainException("Cancellation reason is required.");
+        }
+
+        if (Status == OrderStatus.Cancelled)
+        {
+            throw new DomainException("Order is already cancelled.");
+        }
+
+        if (Status == OrderStatus.Completed)
+        {
+            throw new DomainException("Completed orders cannot be cancelled.");
+        }
+
+        if (Status != OrderStatus.Pending)
+        {
+            throw new DomainException($"Only pending orders can be cancelled. Current status is {Status}.");
+        }
+
+        var previousStatus = Status;
+        Status = OrderStatus.Cancelled;
+
+        AddDomainEvent(new OrderCancelledEvent(this, previousStatus, reason.Trim()));
+    }
+
     public void Add(ProductId productId, int quantity, decimal price)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
