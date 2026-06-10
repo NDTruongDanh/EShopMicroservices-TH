@@ -5,6 +5,8 @@ namespace Shopping.Web.Pages
         : PageModel
     {
         public IEnumerable<OrderModel> Orders { get; set; } = default!;
+        [TempData]
+        public string? StatusMessage { get; set; }
 
         public async Task<IActionResult> OnGetAsync()
         {
@@ -15,6 +17,22 @@ namespace Shopping.Web.Pages
             Orders = response.Orders;
 
             return Page();
+        }
+
+        public async Task<IActionResult> OnPostCancelAsync(Guid id)
+        {
+            try
+            {
+                await orderingService.CancelOrder(id, new CancelOrderRequest("Cancelled by customer from Shopping.Web"));
+                StatusMessage = "Order cancelled successfully.";
+            }
+            catch (ApiException exception)
+            {
+                logger.LogWarning(exception, "Failed to cancel order {OrderId}", id);
+                StatusMessage = "Order could not be cancelled.";
+            }
+
+            return RedirectToPage();
         }
     }
 }

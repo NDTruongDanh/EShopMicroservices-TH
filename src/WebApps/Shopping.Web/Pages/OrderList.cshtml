@@ -18,6 +18,13 @@
 </div>
 
 <div class="container mb-4">
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-info" role="alert">
+            @Model.StatusMessage
+        </div>
+    }
+
     <div class="row">
         <div class="col-12">
             <div class="table-responsive">
@@ -33,6 +40,7 @@
                             <th scope="col">CardName</th>
                             <th scope="col">OrderStatus</th>
                             <th scope="col" class="text-right">TotalPrice</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -49,6 +57,21 @@
                                 <td>@order.Payment.CardName</td>
                                 <td>@order.Status</td>
                                 <td class="text-right">@order.OrderItems.Sum(x => x.Price * x.Quantity) $</td>
+                                <td>
+                                    @if (order.Status == OrderStatus.Pending)
+                                    {
+                                        <form method="post" asp-page-handler="Cancel" asp-route-id="@order.Id">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Cancel this order?');">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -64,4 +87,3 @@
         </div>
     </div>
 </div>
-

@@ -10,4 +10,7 @@ public interface IOrderingService
 
     [Get("/ordering-service/orders/customer/{customerId}")]
     Task<GetOrdersByCustomerResponse> GetOrdersByCustomer(Guid customerId);
+
+    [Post("/ordering-service/orders/{orderId}/cancel")]
+    Task<CancelOrderResponse> CancelOrder(Guid orderId, [Body] CancelOrderRequest request);
 }

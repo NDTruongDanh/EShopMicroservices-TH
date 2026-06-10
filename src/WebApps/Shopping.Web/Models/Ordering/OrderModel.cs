@@ -28,4 +28,5 @@ public enum OrderStatus
 public record GetOrdersResponse(PaginatedResult<OrderModel> Orders);
 public record GetOrdersByNameResponse(IEnumerable<OrderModel> Orders);
 public record GetOrdersByCustomerResponse(IEnumerable<OrderModel> Orders);
-
+public record CancelOrderRequest(string Reason);
+public record CancelOrderResponse(bool IsSuccess);
