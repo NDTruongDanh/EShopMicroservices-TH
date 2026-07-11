@@ -1,4 +1,7 @@
 ﻿
+using BuildingBlocks.Messaging.Events;
+using MassTransit;
+
 namespace Catalog.API.Products.UpdateProduct;
 
 public record UpdateProductCommand(Guid Id, string Name, List<string> Category, string Description, string ImageFile, decimal Price)
@@ -21,7 +24,7 @@ public class UpdateProductCommandValidator : AbstractValidator<UpdateProductComm
 }
 
 internal class UpdateProductCommandHandler
-    (IDocumentSession session)
+    (IDocumentSession session, IPublishEndpoint publishEndpoint)
     : ICommandHandler<UpdateProductCommand, UpdateProductResult>
 {
     public async Task<UpdateProductResult> Handle(UpdateProductCommand command, CancellationToken cancellationToken)
@@ -33,6 +36,8 @@ internal class UpdateProductCommandHandler
             throw new ProductNotFoundException(command.Id);
         }
 
+        var priceChanged = product.Price != command.Price;
+
         product.Name = command.Name;
         product.Category = command.Category;
         product.Description = command.Description;
@@ -41,6 +46,18 @@ internal class UpdateProductCommandHandler
 
         session.Update(product);
         await session.SaveChangesAsync(cancellationToken);
+
+        if (priceChanged)
+        {
+            var eventMessage = new ProductPriceChangedEvent
+            {
+                ProductId = product.Id,
+                ProductName = product.Name,
+                NewPrice = product.Price
+            };
+
+            await publishEndpoint.Publish(eventMessage, cancellationToken);
+        }
 
         return new UpdateProductResult(true);
     }

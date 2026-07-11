@@ -1,0 +1,27 @@
+# Local-only override: run app containers HTTP-only (no dev certificate inside containers).
+# Mirrors the plain-HTTP setup used by .vscode/launch.json.
+services:
+  catalog.api:
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+
+  basket.api:
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - GrpcSettings__DiscountUrl=http://discount.grpc:8080
+
+  discount.grpc:
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+
+  ordering.api:
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+
+  yarpapigateway:
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+
+  shopping.web:
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
